@@ -115,6 +115,8 @@ class Schema:
         return cls(tables=[Table.from_dict(t) for t in data["tables"]])
 
 
+TENANT_COLUMN = "tenant_id"
+
 INTROSPECT_TABLES = """
 SELECT n.nspname AS schema,
        c.relname AS name,
@@ -211,6 +213,11 @@ def introspect(db: "Database") -> Schema:
         ))
 
     for row in fks_rows:
+        # Multi-tenant schemas use composite keys such as (tenant_id, customer_id) ->
+        # (tenant_id, id). The tenant half is isolation, not a business relationship:
+        # advertising it as a join makes every table look adjacent to every other.
+        if row["column_name"] == TENANT_COLUMN:
+            continue
         key = (row["schema"], row["table_name"])
         table = tables.get(key)
         if table is None:

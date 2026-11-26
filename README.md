@@ -20,6 +20,9 @@ PromptQuery is an open-source CLI that lets you query Postgres in plain English 
 </p>
 <p align="center"><sub>Plain English in → the SQL it's about to run → your rows. Read-only, with a confirmation step. Here it even reads <em>"euros"</em> as a currency join across three tables. <a href="#try-it-without-setting-up-a-database">Try it yourself on a live 216-table database, no setup ↓</a></sub></p>
 
+> **Atlas ERP reporting:** this fork adds a tenant-safe, multi-turn report bot for Atlas.
+> See [docs/atlas/README.md](docs/atlas/README.md).
+
 ---
 
 ## The numbers

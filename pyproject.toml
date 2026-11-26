@@ -53,13 +53,14 @@ Changelog = "https://github.com/Cyberfilo/promptquery/blob/main/CHANGELOG.md"
 promptquery = "promptquery.cli:main"
 prq = "promptquery.cli:main"
 pquery = "promptquery.cli:main"
+atlas-report = "promptquery.atlas.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/promptquery"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "tests"]
 
 [tool.ruff]
 line-length = 100

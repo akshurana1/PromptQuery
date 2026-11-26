@@ -41,6 +41,26 @@ class Database:
             rows = list(cur.fetchall())
         return cols, rows
 
+    def execute_limited(
+        self, sql: str, max_rows: int, timeout_ms: int = 30_000
+    ) -> tuple[list[str], list[tuple], bool]:
+        """Run inside an explicit READ ONLY transaction, always rolled back.
+
+        Returns (columns, rows, truncated). Never more than `max_rows` rows.
+        """
+        conn = self._require_conn()
+        with conn.transaction(force_rollback=True):
+            with conn.cursor() as cur:
+                cur.execute("SET TRANSACTION READ ONLY")
+                cur.execute(f"SET LOCAL statement_timeout = {int(timeout_ms)}")
+                cur.execute("SET LOCAL search_path = public")
+                cur.execute(sql)
+                if cur.description is None:
+                    return [], [], False
+                cols = [d.name for d in cur.description]
+                rows = cur.fetchmany(max_rows + 1)
+        return cols, rows[:max_rows], len(rows) > max_rows
+
     def __enter__(self) -> "Database":
         self.connect()
         return self
